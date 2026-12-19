@@ -1,0 +1,28 @@
+page {
+  --ink: #2B2D42;
+  --muted: #8D8A99;
+  --coral: #FF5A3C;
+  --line: #F1E6D6;
+  background: #FFF4E0;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+view, text, input, textarea {
+  box-sizing: border-box;
+}
+
+.card {
+  background: #FFFFFF;
+  border-radius: 32rpx;
+  padding: 28rpx;
+  box-shadow: 0 8rpx 28rpx rgba(43, 45, 66, 0.07);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+page { background: #FFF4E0; }

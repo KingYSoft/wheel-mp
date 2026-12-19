@@ -1,0 +1,50 @@
+<view class="page {{dark ? 'dark' : ''}}">
+  <view class="sec-head">
+    <text class="sec-title">我的转盘</text>
+    <view class="mini-btn" hover-class="press" bindtap="onCreate">＋ 新建</view>
+  </view>
+
+  <view
+    class="wheel-card {{item.id === currentId ? 'current' : ''}}"
+    wx:for="{{wheels}}"
+    wx:key="id"
+    hover-class="press"
+    data-id="{{item.id}}"
+    bindtap="onUse"
+  >
+    <view class="wc-main">
+      <view class="wc-title">
+        <text class="wc-name">{{item.title}}</text>
+        <text class="tag" wx:if="{{item.id === currentId}}">使用中</text>
+      </view>
+      <view class="wc-prev">{{item.preview}}</view>
+      <view class="wc-foot">
+        <view class="dot" wx:for="{{item.dots}}" wx:for-item="c" wx:key="index" style="background:{{c}}"></view>
+        <text class="cnt">{{item.count}} 项</text>
+      </view>
+    </view>
+    <view class="wc-side">
+      <view class="side-btn" data-id="{{item.id}}" catchtap="onEdit">编辑</view>
+      <view class="side-btn danger" data-id="{{item.id}}" catchtap="onDelete">删除</view>
+    </view>
+  </view>
+
+  <view class="sec-head second">
+    <text class="sec-title">灵感模板</text>
+    <text class="sec-sub">点一下即可使用</text>
+  </view>
+  <view class="tpl-grid">
+    <view
+      class="tpl"
+      wx:for="{{templates}}"
+      wx:key="key"
+      hover-class="press"
+      data-key="{{item.key}}"
+      bindtap="onTemplate"
+    >
+      <text class="tpl-emoji">{{item.emoji}}</text>
+      <text class="tpl-title">{{item.title}}</text>
+      <text class="tpl-desc">{{item.desc}}</text>
+    </view>
+  </view>
+</view>

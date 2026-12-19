@@ -1,0 +1,68 @@
+<view class="page {{dark ? 'dark' : ''}}">
+  <view class="blob b1"></view>
+  <view class="blob b2"></view>
+
+  <view class="head" bindtap="onEdit">
+    <view class="title-row">
+      <text class="title">{{wheelTitle}}</text>
+      <text class="pen">✎</text>
+    </view>
+    <text class="sub description" wx:if="{{wheelDesc}}">{{wheelDesc}}</text>
+    <text class="sub">{{activeCount}} 个选项{{eliminate ? ' · 淘汰模式' : ''}}</text>
+  </view>
+
+  <view class="stage">
+    <canvas type="2d" id="wheel" class="wheel" bindtap="onCanvasTap"></canvas>
+  </view>
+
+  <view class="cta {{spinning ? 'disabled' : ''}}" hover-class="cta-hover" bindtap="startSpin">
+    {{spinning ? '转动中…' : '开始转'}}
+  </view>
+  <view class="hint">点转盘或按钮开始 · 权重越大越容易转到</view>
+
+  <view class="chips">
+    <view class="chip" hover-class="chip-hover" bindtap="onEdit">
+      <text>✎</text><text>编辑选项</text>
+    </view>
+    <view class="chip {{eliminate ? 'on' : ''}}" hover-class="chip-hover" bindtap="onToggleEliminate">
+      <text>🎯</text><text>淘汰模式</text>
+    </view>
+    <view class="chip {{vibrate ? 'on' : ''}}" hover-class="chip-hover" bindtap="onToggleVibrate">
+      <text>📳</text><text>震动</text>
+    </view>
+    <view class="chip {{sound ? 'on' : ''}}" hover-class="chip-hover" bindtap="onToggleSound"><text>🔊</text><text>音效</text></view>
+    <view class="chip {{dark ? 'on' : ''}}" hover-class="chip-hover" bindtap="onToggleDark"><text>{{dark ? '☀️' : '🌙'}}</text><text>{{dark ? '浅色' : '深色'}}</text></view>
+    <view class="chip" wx:if="{{hasOut}}" hover-class="chip-hover" bindtap="onReset">
+      <text>↺</text><text>重置</text>
+    </view>
+  </view>
+
+  <view class="mask" wx:if="{{modalShow}}" catchtouchmove="noop" bindtap="closeModal">
+    <view
+      class="confetti"
+      wx:for="{{confetti}}"
+      wx:key="id"
+      style="left:{{item.left+'%'}};background:{{item.color}};animation-duration:{{item.dur}}s;animation-delay:{{item.delay}}s;"
+    ></view>
+    <view class="dialog" catchtap="noop">
+      <view class="dlg-emoji">{{modalType === 'final' ? '🏆' : '🎉'}}</view>
+      <view class="dlg-label">{{modalType === 'final' ? '最终留下的是' : '就决定是它了'}}</view>
+      <view class="dlg-result">{{modalText}}</view>
+      <view class="dlg-bar" style="background:{{modalColor}}"></view>
+      <view class="dlg-actions">
+        <block wx:if="{{modalType === 'final'}}">
+          <view class="btn ghost" hover-class="btn-hover" bindtap="closeModal">关闭</view>
+          <view class="btn primary" hover-class="btn-hover" bindtap="onReset">重新开始</view>
+        </block>
+        <block wx:elif="{{modalCanElim}}">
+          <view class="btn ghost" hover-class="btn-hover" bindtap="onAgain">再转一次</view>
+          <view class="btn primary" hover-class="btn-hover" bindtap="onEliminate">淘汰它，继续</view>
+        </block>
+        <block wx:else>
+          <view class="btn ghost" hover-class="btn-hover" bindtap="closeModal">好的</view>
+          <view class="btn primary" hover-class="btn-hover" bindtap="onAgain">再转一次</view>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

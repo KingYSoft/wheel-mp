@@ -1,0 +1,39 @@
+<view class="page {{dark ? 'dark' : ''}}">
+  <view class="empty" wx:if="{{total === 0}}">
+    <text class="empty-emoji">🎡</text>
+    <text class="empty-title">还没有记录</text>
+    <text class="empty-sub">转一次，命运就会留下痕迹</text>
+    <view class="go" hover-class="press" bindtap="onGo">去转一次</view>
+  </view>
+
+  <block wx:else>
+    <view class="card summary">
+      <view class="sum-top">
+        <view>
+          <text class="sum-n">{{total}}</text>
+          <text class="sum-unit"> 次决定</text>
+        </view>
+        <text class="clear" bindtap="onClear">清空</text>
+      </view>
+      <view class="top" wx:if="{{top.length}}">
+        <text class="top-label">最常转到</text>
+        <text class="top-chip" wx:for="{{top}}" wx:key="text">{{item.text}} ×{{item.n}}</text>
+      </view>
+    </view>
+
+    <view class="group" wx:for="{{groups}}" wx:key="day">
+      <view class="day">{{item.day}}</view>
+      <view class="item" wx:for="{{item.items}}" wx:for-item="h" wx:key="id">
+        <view class="bar" style="background:{{h.color}}"></view>
+        <view class="info">
+          <view class="res">
+            {{h.result}}
+            <text class="note" wx:if="{{h.note}}">{{h.note}}</text>
+          </view>
+          <view class="meta">{{h.wheelTitle}}</view>
+        </view>
+        <text class="time">{{h.time}}</text>
+      </view>
+    </view>
+  </block>
+</view>

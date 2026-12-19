@@ -1,0 +1,86 @@
+<view class="page {{dark ? 'dark' : ''}}">
+  <view class="card block">
+    <view class="label">转盘名称</view>
+    <input
+      class="title-input"
+      value="{{title}}"
+      maxlength="12"
+      placeholder="给转盘起个名字"
+      placeholder-class="ph"
+      bindinput="onTitleInput"
+    />
+  </view>
+
+  <view class="card block">
+    <view class="label">配色</view>
+    <view class="themes">
+      <view
+        wx:for="{{themes}}"
+        wx:key="idx"
+        class="theme {{themeIdx === item.idx ? 'on' : ''}}"
+        data-idx="{{item.idx}}"
+        bindtap="onTheme"
+      >
+        <view class="dots">
+          <view class="dot" wx:for="{{item.dots}}" wx:for-item="c" wx:key="*this" style="background:{{c}}"></view>
+        </view>
+        <text class="theme-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card block">
+    <view class="opt-head">
+      <view class="label nomargin">选项 <text class="count">{{count}}/{{max}}</text></view>
+      <view class="tools">
+        <text class="tool" bindtap="onBatchToggle">批量添加</text>
+        <text class="tool" bindtap="onShuffle">打乱</text>
+        <text class="tool danger" bindtap="onClear">清空</text>
+      </view>
+    </view>
+
+    <view class="batch" wx:if="{{batchOpen}}">
+      <textarea
+        class="batch-input"
+        value="{{batchText}}"
+        maxlength="600"
+        auto-height
+        placeholder="每行一个选项，也可用逗号、顿号分隔"
+        placeholder-class="ph"
+        bindinput="onBatchInput"
+      />
+      <view class="batch-btn" hover-class="press" bindtap="onBatchAdd">添加到转盘</view>
+    </view>
+
+    <view class="tip">权重越大，被转到的几率越高（右侧百分比为实时概率）</view>
+
+    <view class="row" wx:for="{{options}}" wx:key="id">
+      <view class="swatch" style="background:{{item.color}}"></view>
+      <input
+        class="opt-input"
+        value="{{item.text}}"
+        maxlength="12"
+        placeholder="选项 {{index + 1}}"
+        placeholder-class="ph"
+        focus="{{item.id === focusId}}"
+        data-index="{{index}}"
+        bindinput="onTextInput"
+      />
+      <view class="stepper">
+        <view class="step {{item.weight <= 1 ? 'off' : ''}}" data-index="{{index}}" data-d="-1" bindtap="onWeight">−</view>
+        <view class="w">
+          <text class="wn">×{{item.weight}}</text>
+          <text class="wp">{{item.pct}}%</text>
+        </view>
+        <view class="step {{item.weight >= maxWeight ? 'off' : ''}}" data-index="{{index}}" data-d="1" bindtap="onWeight">＋</view>
+      </view>
+      <view class="del" data-index="{{index}}" bindtap="onDelete">✕</view>
+    </view>
+
+    <view class="add" hover-class="press" bindtap="onAdd">＋ 添加选项</view>
+  </view>
+
+  <view class="bar">
+    <view class="save" hover-class="press" bindtap="onSave">保存</view>
+  </view>
+</view>

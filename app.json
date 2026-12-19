@@ -1,0 +1,44 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/library/library",
+    "pages/history/history",
+    "pages/edit/edit"
+  ],
+  "window": {
+    "navigationBarTitleText": "决策转盘",
+    "navigationBarBackgroundColor": "#FFF4E0",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF4E0",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8D8A99",
+    "selectedColor": "#FF5A3C",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "转盘",
+        "iconPath": "assets/wheel-normal.png",
+        "selectedIconPath": "assets/wheel-selected.png"
+      },
+      {
+        "pagePath": "pages/library/library",
+        "text": "转盘库",
+        "iconPath": "assets/library-normal.png",
+        "selectedIconPath": "assets/library-selected.png"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "记录",
+        "iconPath": "assets/history-normal.png",
+        "selectedIconPath": "assets/history-selected.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}
