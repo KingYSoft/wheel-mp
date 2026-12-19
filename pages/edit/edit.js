@@ -1,5 +1,6 @@
 const storage = require('../../utils/storage')
 const appearance = require('../../utils/appearance')
+const viewport = require('../../utils/viewport')
 const { THEMES, themeColor, MAX_OPTIONS, MIN_OPTIONS, MAX_WEIGHT } = require('../../utils/wheel')
 const { uid, clamp, shuffle } = require('../../utils/util')
 
@@ -32,7 +33,14 @@ Page({
     dirty: false
   },
 
-  onShow() { appearance.apply(this) },
+  onShow() {
+    appearance.apply(this)
+    viewport.apply(this)
+  },
+
+  onResize() {
+    viewport.apply(this)
+  },
 
   onLoad(query) {
     const wheel = (query.id && storage.getWheelById(query.id)) || storage.getCurrentWheel()

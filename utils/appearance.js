@@ -7,7 +7,9 @@ function apply(page) {
   wx.setBackgroundColor({ backgroundColor, backgroundColorTop: backgroundColor, backgroundColorBottom: backgroundColor })
   wx.setNavigationBarColor({
     frontColor: dark ? '#ffffff' : '#000000',
-    backgroundColor
+    backgroundColor,
+    verticalBarColor: backgroundColor,
+    verticalBarFrontColor: dark ? '#ffffff' : '#000000'
   })
   wx.setTabBarStyle({
     color: dark ? '#B4B8CD' : '#8D8A99',

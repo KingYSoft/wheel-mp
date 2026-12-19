@@ -5,7 +5,11 @@
     "pages/history/history",
     "pages/edit/edit"
   ],
+  "resizable": true,
   "window": {
+    "pageOrientation": "auto",
+    "verticalBarColor": "#FFF4E0",
+    "verticalBarTextStyle": "black",
     "navigationBarTitleText": "决策转盘",
     "navigationBarBackgroundColor": "#FFF4E0",
     "navigationBarTextStyle": "black",

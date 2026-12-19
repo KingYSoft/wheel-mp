@@ -1,5 +1,6 @@
 const storage = require('../../utils/storage')
 const appearance = require('../../utils/appearance')
+const viewport = require('../../utils/viewport')
 const { themeColor } = require('../../utils/wheel')
 const { TEMPLATES } = require('../../utils/templates')
 
@@ -12,7 +13,12 @@ Page({
 
   onShow() {
     appearance.apply(this)
+    viewport.apply(this)
     this.refresh()
+  },
+
+  onResize() {
+    viewport.apply(this)
   },
 
   refresh() {

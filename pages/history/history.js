@@ -1,5 +1,6 @@
 const storage = require('../../utils/storage')
 const appearance = require('../../utils/appearance')
+const viewport = require('../../utils/viewport')
 const { formatHM, dayLabel } = require('../../utils/util')
 
 Page({
@@ -11,7 +12,12 @@ Page({
 
   onShow() {
     appearance.apply(this)
+    viewport.apply(this)
     this.refresh()
+  },
+
+  onResize() {
+    viewport.apply(this)
   },
 
   refresh() {

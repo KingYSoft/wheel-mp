@@ -1,5 +1,6 @@
 const storage = require('../../utils/storage')
 const appearance = require('../../utils/appearance')
+const viewport = require('../../utils/viewport')
 const { TEMPLATES } = require('../../utils/templates')
 const {
   TAU,
@@ -81,12 +82,22 @@ Page({
   },
 
   onReady() {
-    this.initCanvas()
+    this.canvasReady = true
+    viewport.apply(this, () => this.initCanvas())
   },
 
   onShow() {
     appearance.apply(this)
+    viewport.apply(this, () => {
+      if (this.canvasReady) this.initCanvas()
+    })
     if (!this.spinning) this.loadWheel()
+  },
+
+  onResize() {
+    viewport.apply(this, () => {
+      if (this.canvasReady) this.initCanvas()
+    })
   },
 
   onHide() {
@@ -97,6 +108,8 @@ Page({
   },
 
   onUnload() {
+    this.canvasReady = false
+    this.canvasQueryId = (this.canvasQueryId || 0) + 1
     this.stopRaf()
     this.tickAudios.forEach((audio) => audio.destroy())
     this.finishAudio.destroy()
@@ -104,21 +117,27 @@ Page({
 
   /* ---------- Canvas 2D 初始化 ---------- */
   initCanvas() {
+    if (!this.canvasReady) return
+    const queryId = this.canvasQueryId = (this.canvasQueryId || 0) + 1
     wx.createSelectorQuery()
       .select('#wheel')
       .fields({ node: true, size: true })
       .exec((res) => {
         const r = res && res[0]
-        if (!r || !r.node) return
+        if (!this.canvasReady || queryId !== this.canvasQueryId) return
+        if (!r || !r.node || r.width <= 0 || r.height <= 0) return
         const canvas = r.node
-        const ctx = canvas.getContext('2d')
         const dpr = getDpr()
+        if (this.canvas === canvas && this.size === r.width && this.canvasHeight === r.height && this.dpr === dpr) return
+        const ctx = canvas.getContext('2d')
         canvas.width = r.width * dpr
         canvas.height = r.height * dpr
         ctx.scale(dpr, dpr)
         this.canvas = canvas
         this.ctx = ctx
         this.size = r.width
+        this.canvasHeight = r.height
+        this.dpr = dpr
         this.render()
       })
   },

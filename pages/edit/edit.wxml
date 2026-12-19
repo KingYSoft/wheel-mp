@@ -1,4 +1,4 @@
-<view class="page {{dark ? 'dark' : ''}}">
+<view class="page {{dark ? 'dark' : ''}}" style="{{viewportStyle}}">
   <view class="card block">
     <view class="label">转盘名称</view>
     <input
