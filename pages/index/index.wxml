@@ -12,7 +12,8 @@
   </view>
 
   <view class="stage">
-    <canvas type="2d" id="wheel" class="wheel" bindtap="onCanvasTap"></canvas>
+    <!-- 开发者工具的 Canvas 层可能盖住普通 view；保留节点，仅在弹框时隐藏。 -->
+    <canvas type="2d" id="wheel" class="wheel" hidden="{{isDevtools && modalShow}}" bindtap="onCanvasTap"></canvas>
   </view>
 
   <view class="cta {{spinning ? 'disabled' : ''}}" hover-class="cta-hover" bindtap="startSpin">

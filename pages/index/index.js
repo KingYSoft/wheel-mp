@@ -16,6 +16,17 @@ const { drawWheel } = require('../../utils/draw')
 
 const CONFETTI_COLORS = ['#FF6B6B', '#FFA94D', '#FFD43B', '#69DB7C', '#4DABF7', '#9775FA', '#F783AC']
 
+// 音效、震动属于可选反馈，接口缺失或同步异常不能中断转盘结算。
+function callFeedback(target, method, options) {
+  if (!target || typeof target[method] !== 'function') return
+  try {
+    if (options === undefined) target[method]()
+    else target[method](options)
+  } catch (e) {
+    console.warn('反馈调用失败', method, e)
+  }
+}
+
 function makeConfetti() {
   const list = []
   for (let i = 0; i < 28; i++) {
@@ -48,6 +59,7 @@ Page({
     vibrate: true,
     sound: true,
     dark: false,
+    isDevtools: false,
     spinning: false,
     hasOut: false,
     modalShow: false,
@@ -68,17 +80,30 @@ Page({
     this.lastSound = 0
     this.tickAudioIndex = 0
     this.modalId = ''
+    try {
+      if (wx.getDeviceInfo) this.setData({ isDevtools: wx.getDeviceInfo().platform === 'devtools' })
+    } catch (e) {
+      // 无法识别环境时保留真机原有的画布显示行为。
+    }
     this.setData({ vibrate: storage.getSettings().vibrate, sound: storage.getSettings().sound })
-    wx.setInnerAudioOption({ obeyMuteSwitch: false, fail: (e) => console.warn('音频设置失败', e.errMsg) })
+    callFeedback(wx, 'setInnerAudioOption', { obeyMuteSwitch: false, fail: (e) => console.warn('音频设置失败', e.errMsg) })
     this.tickAudios = [this.makeAudio('/assets/tick.wav'), this.makeAudio('/assets/tick.wav')]
     this.finishAudio = this.makeAudio('/assets/finish.wav')
   },
 
   makeAudio(src) {
-    const audio = wx.createInnerAudioContext()
-    audio.src = src
-    audio.onError((e) => console.warn('音效播放失败', e.errMsg))
-    return audio
+    if (typeof wx.createInnerAudioContext !== 'function') return null
+    let audio
+    try {
+      audio = wx.createInnerAudioContext()
+      audio.src = src
+      audio.onError((e) => console.warn('音效播放失败', e.errMsg))
+      return audio
+    } catch (e) {
+      callFeedback(audio, 'destroy')
+      console.warn('音效初始化失败', e)
+      return null
+    }
   },
 
   onReady() {
@@ -103,16 +128,17 @@ Page({
   onHide() {
     // 切走页面时动画会被暂停，直接结算，避免状态悬空
     this.finishNow()
-    this.tickAudios.forEach((audio) => audio.stop())
-    this.finishAudio.stop()
+    this.tickAudios.forEach((audio) => callFeedback(audio, 'stop'))
+    callFeedback(this.finishAudio, 'stop')
   },
 
   onUnload() {
     this.canvasReady = false
     this.canvasQueryId = (this.canvasQueryId || 0) + 1
+    this.spinning = false
     this.stopRaf()
-    this.tickAudios.forEach((audio) => audio.destroy())
-    this.finishAudio.destroy()
+    this.tickAudios.forEach((audio) => callFeedback(audio, 'destroy'))
+    callFeedback(this.finishAudio, 'destroy')
   },
 
   /* ---------- Canvas 2D 初始化 ---------- */
@@ -198,9 +224,13 @@ Page({
     this.lastIdx = sectorIndexAt(this.sectors, this.angle)
     this.setData({ spinning: true, modalShow: false })
 
+    // 帧回调暂停或中断时仍按原计划结算，不重新抽取结果。
+    this.finishTimer = setTimeout(() => {
+      if (this.plan === plan) this.finishNow()
+    }, plan.duration + 100)
     const t0 = Date.now()
     const step = () => {
-      if (!this.spinning) return
+      if (!this.spinning || this.plan !== plan) return
       const now = Date.now()
       const p = Math.min(1, (now - t0) / plan.duration)
       this.angle = plan.from + (plan.to - plan.from) * easeOutQuart(p)
@@ -214,29 +244,47 @@ Page({
       this.kick *= 0.9
       this.render(now)
 
-      if (p < 1) this.raf = this.canvas.requestAnimationFrame(step)
+      if (p < 1) this.requestFrame(step)
       else this.finish(idx)
     }
-    this.raf = this.canvas.requestAnimationFrame(step)
+    this.requestFrame(step)
+  },
+
+  requestFrame(step) {
+    try {
+      this.rafCanvas = this.canvas
+      this.raf = this.rafCanvas.requestAnimationFrame(step)
+    } catch (e) {
+      console.warn('转盘帧调度失败，等待到时结算', e)
+    }
   },
 
   tick(now) {
     if (this.data.sound && now - this.lastSound >= 300) {
       this.lastSound = now
-      this.tickAudios[this.tickAudioIndex].play()
+      callFeedback(this.tickAudios[this.tickAudioIndex], 'play')
       this.tickAudioIndex = (this.tickAudioIndex + 1) % this.tickAudios.length
     }
     if (this.data.vibrate && now - this.lastVibe >= 120) {
       this.lastVibe = now
-      wx.vibrateShort({ type: 'light', fail: (e) => console.warn('短震动失败', e.errMsg) })
+      callFeedback(wx, 'vibrateShort', { type: 'light', fail: (e) => console.warn('短震动失败', e.errMsg) })
     }
   },
 
   stopRaf() {
-    if (this.raf && this.canvas) {
-      this.canvas.cancelAnimationFrame(this.raf)
+    if (this.finishTimer != null) {
+      clearTimeout(this.finishTimer)
+      this.finishTimer = null
     }
-    this.raf = 0
+    if (this.raf != null && this.rafCanvas) {
+      try {
+        this.rafCanvas.cancelAnimationFrame(this.raf)
+      } catch (e) {
+        console.warn('取消转盘帧失败', e)
+      }
+    }
+    this.raf = null
+    this.rafCanvas = null
   },
 
   finishNow() {
@@ -247,16 +295,18 @@ Page({
   },
 
   finish(idx) {
+    if (!this.spinning) return
     const s = this.sectors[idx]
     this.stopRaf()
     this.angle = mod(this.plan.to, TAU)
     this.spinning = false
     this.kick = 0
-    this.render()
-    this.tickAudios.forEach((audio) => audio.stop())
-    if (this.data.vibrate) wx.vibrateLong({ fail: (e) => console.warn('长震动失败', e.errMsg) })
-    if (this.data.sound) this.finishAudio.play()
-
+    // 保持先绘制最终落点再弹框；画布异常也不能阻断结果显示。
+    try {
+      this.render()
+    } catch (e) {
+      console.warn('转盘最终绘制失败', e)
+    }
     storage.addHistory({ wheelTitle: this.wheel.title, result: s.text, color: s.color })
     this.modalId = s.id
     this.setData({
@@ -268,6 +318,9 @@ Page({
       modalCanElim: !!this.wheel.eliminate && this.sectors.length > 1,
       confetti: makeConfetti()
     })
+    this.tickAudios.forEach((audio) => callFeedback(audio, 'stop'))
+    if (this.data.vibrate) callFeedback(wx, 'vibrateLong', { fail: (e) => console.warn('长震动失败', e.errMsg) })
+    if (this.data.sound) callFeedback(this.finishAudio, 'play')
   },
 
   /* ---------- 弹窗操作 ---------- */
@@ -327,7 +380,10 @@ Page({
     const next = !this.data.sound
     storage.saveSettings({ sound: next })
     this.setData({ sound: next })
-    if (!next) { this.tickAudios.forEach((audio) => audio.stop()); this.finishAudio.stop() }
+    if (!next) {
+      this.tickAudios.forEach((audio) => callFeedback(audio, 'stop'))
+      callFeedback(this.finishAudio, 'stop')
+    }
   },
 
   onToggleDark() {
